@@ -4,38 +4,53 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add New Bill - Bill Payment Tracker</title>
+    <meta name="description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Bill Payment Tracker">
+    <meta property="og:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta property="og:url" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/">
+    <meta property="og:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bill Payment Tracker">
+    <meta name="twitter:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta name="twitter:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="app.js"></script>
+    <script>App.requireLogin();</script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+        .content-wrapper { flex: 1; }
         .navbar-custom { background-color: #ffffff; border-bottom: 1px solid #e2e8f0; }
         .navbar-custom .navbar-brand { color: #0f172a; font-weight: 700; }
         .navbar-custom .nav-link { color: #64748b; font-weight: 500; }
         .navbar-custom .nav-link.active { color: #6366f1 !important; }
-        
+        .btn-add-bill { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; font-weight: 600; border: none; padding: 10px 20px; border-radius: 12px; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2); }
+        .btn-add-bill:hover { background: linear-gradient(135deg, #4338ca, #4f46e5); color: white; transform: translateY(-2px); box-shadow: 0 6px 12px -1px rgba(99, 102, 241, 0.3); }
+        .period-select { border-radius: 12px; min-width: 120px; }
+        footer { background-color: #ffffff; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 14px; }
         .card-custom { border-radius: 24px; border: none; background-color: #ffffff; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); max-width: 600px; margin: 0 auto; }
         .btn-save { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; font-weight: 600; border: none; border-radius: 12px; padding: 12px; transition: all 0.3s ease; }
         .btn-save:hover { background: linear-gradient(135deg, #4338ca, #4f46e5); color: white; transform: translateY(-2px); }
         .form-control, .form-select { border-radius: 12px; padding: 12px; border: 1px solid #cbd5e1; }
         .form-control:focus, .form-select:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        @media (max-width: 576px) { .card-custom { padding: 24px; } }
     </style>
 </head>
 <body>
-
-    <script>
-        if (!sessionStorage.getItem("isLoggedIn")) {
-            alert("Unauthorized access! Please login first.");
-            window.location.href = "index.html";
-        }
-    </script>
-
+    <div class="content-wrapper">
     <nav class="navbar navbar-expand-lg navbar-custom py-3 mb-5 shadow-sm">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
-                Bill Payment Tracker
+                <i class="fa-solid fa-wallet me-2" style="color: #6366f1;"></i>Bill Payment Tracker
             </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
@@ -44,109 +59,142 @@
                     <li class="nav-item"><a class="nav-link" href="bills-list.html"><i class="fa-solid fa-wallet me-1"></i> My Bills</a></li>
                     <li class="nav-item"><a class="nav-link" href="categories.html"><i class="fa-solid fa-layer-group me-1"></i> Categories</a></li>
                     <li class="nav-item">
-                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 ms-lg-3" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout</button>
+                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 ms-lg-3" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout</button>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        <div class="card-custom shadow-sm mb-5">
-            <h2 class="fw-bold mb-1">Add New Bill</h2>
-            <p class="text-muted small mb-4">Fill in the details to log a new bill into the tracker.</p>
-            
-            <form id="addBillForm" onsubmit="saveBill(event)">
-                <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary">Bill Name</label>
-                    <input type="text" class="form-control" id="billName" placeholder="" required>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary">Provider & Category</label>
-                    <input type="text" class="form-control" id="billCategory" placeholder="" required>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary">Amount (RM)</label>
-                    <input type="number" step="0.01" class="form-control" id="billAmount" placeholder="0.00" required>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary">Due Date</label>
-                    <input type="date" class="form-control" id="billDate" required>
-                </div>
+        <div class="container">
+            <div class="card-custom shadow-sm mb-5">
+                <h2 class="fw-bold mb-1" id="formTitle">Add New Bill</h2>
+                <p class="text-muted small mb-4" id="formSubtitle">Fill in the details to log a new bill into the tracker.</p>
 
-                <div class="mb-3">
-                    <label class="form-label fw-semibold text-secondary">Month Period</label>
-                    <select class="form-select" id="billPeriod" required>
-                        <option value="current" selected>Current Month (June 2026)</option>
-                        <option value="May">May 2026</option>
-                        <option value="previous">April 2026</option>
-                        <option value="Mar">March 2026</option>
-                        <option value="Feb">February 2026</option>
-                        <option value="Jan">January 2026</option>
-                    </select>
-                </div>
-                
-                <div class="mb-4">
-                    <label class="form-label fw-semibold text-secondary">Status</label>
-                    <select class="form-select" id="billStatus" required>
-                        <option value="Paid">Paid</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Overdue">Overdue</option>
-                    </select>
-                </div>
-                
-                <div class="d-grid gap-2">
-                    <button type="submit" class="btn btn-save py-3">Save Bill</button>
-                    <a href="dashboard.html" class="btn btn-light py-3 rounded-3 fw-semibold text-muted">Cancel</a>
-                </div>
-            </form>
+                <div id="formErrors" class="alert alert-danger d-none small rounded-3" role="alert"></div>
+
+                <form id="billForm" novalidate>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary" for="billName">Bill Name</label>
+                        <input type="text" class="form-control" id="billName" placeholder="e.g. TNB Electricity" maxlength="60" required>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold text-secondary" for="billProvider">Provider</label>
+                            <input type="text" class="form-control" id="billProvider" placeholder="e.g. Tenaga Nasional Berhad" maxlength="60" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold text-secondary" for="billCategory">Category</label>
+                            <input type="text" class="form-control" id="billCategory" list="categoryList" placeholder="Choose or type a category" maxlength="40" required>
+                            <datalist id="categoryList"></datalist>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold text-secondary" for="billAmount">Amount (RM)</label>
+                            <input type="number" step="0.01" min="0.01" max="1000000" class="form-control" id="billAmount" placeholder="0.00" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold text-secondary" for="billDate">Due Date</label>
+                            <input type="date" class="form-control" id="billDate" min="2000-01-01" max="2100-12-31" required>
+                        </div>
+                    </div>
+                    <p class="small text-muted mb-3"><i class="fa-regular fa-calendar me-1"></i> The month and year of this bill come from the due date. You can pick any month and year.</p>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold text-secondary" for="billStatus">Status</label>
+                        <select class="form-select" id="billStatus" required>
+                            <option value="Pending">Not paid yet</option>
+                            <option value="Paid">Paid</option>
+                        </select>
+                        <div class="form-text">An unpaid bill becomes <strong>Overdue</strong> automatically once its due date has passed.</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-save py-3" id="saveBtn">Save Bill</button>
+                        <a href="bills-list.html" class="btn btn-light py-3 rounded-3 fw-semibold text-muted">Cancel</a>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 
+    <footer class="py-4 text-center mt-auto">
+        <div class="container">
+            <span class="text-muted">&copy; <span data-current-year>2026</span> Muhamad Afiq Afnan. All Rights Reserved.</span>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
     <script>
-        function saveBill(event) {
-            event.preventDefault();
-            
-            const name = document.getElementById("billName").value;
-            const provider = document.getElementById("billCategory").value;
-            const amount = parseFloat(document.getElementById("billAmount").value) || 0;
-            const date = document.getElementById("billDate").value;
-            const period = document.getElementById("billPeriod").value;
-            const status = document.getElementById("billStatus").value;
-            
-            const currentUser = sessionStorage.getItem("currentUser") || "User";
-            const userBillsKey = `storedBills_${currentUser.toLowerCase()}`;
-            
-            let currentBills = JSON.parse(localStorage.getItem(userBillsKey)) || [];
-            
-            const newId = "b_" + Date.now();
-            
-            const newBill = {
-                id: newId,
-                name: name,
-                provider: provider,
-                amount: amount,
-                date: date,
-                period: period,
-                status: status
-            };
-            
-            currentBills.push(newBill);
-            
-            localStorage.setItem(userBillsKey, JSON.stringify(currentBills));
-            
-            alert("Bill added successfully!");
-            window.location.href = "dashboard.html";
+        App.initPage();
+
+        const form = document.getElementById("billForm");
+        const errorBox = document.getElementById("formErrors");
+        const editId = new URLSearchParams(location.search).get("id");
+        let editing = null;
+
+        // Category suggestions: default list plus categories the user already used.
+        document.getElementById("categoryList").innerHTML =
+            App.allCategories().map(c => `<option value="${App.escapeHtml(c)}"></option>`).join("");
+
+        if (editId) {
+            editing = App.getBill(editId);
+            if (!editing) {
+                App.flash("That bill could not be found. It may have been deleted.", "error");
+                window.location.replace("bills-list.html");
+            } else {
+                document.title = "Edit Bill - Bill Payment Tracker";
+                document.getElementById("formTitle").textContent = "Edit Bill";
+                document.getElementById("formSubtitle").textContent = "Update the details of this bill.";
+                document.getElementById("saveBtn").textContent = "Save Changes";
+                document.getElementById("billName").value = editing.name;
+                document.getElementById("billProvider").value = editing.provider;
+                document.getElementById("billCategory").value = editing.category;
+                document.getElementById("billAmount").value = editing.amount.toFixed(2);
+                document.getElementById("billDate").value = editing.dueDate;
+                document.getElementById("billStatus").value = editing.status === "Paid" ? "Paid" : "Pending";
+            }
+        } else {
+            document.getElementById("billDate").value = App.todayISO();
         }
 
-        function logout() {
-            sessionStorage.clear();
-            window.location.href = "index.html";
-        }
+        form.addEventListener("submit", function (e) {
+            e.preventDefault();
+            const data = {
+                name: document.getElementById("billName").value.trim(),
+                provider: document.getElementById("billProvider").value.trim(),
+                category: document.getElementById("billCategory").value.trim(),
+                amount: Math.round(parseFloat(document.getElementById("billAmount").value) * 100) / 100,
+                dueDate: document.getElementById("billDate").value,
+                status: document.getElementById("billStatus").value === "Paid" ? "Paid" : "Pending"
+            };
+
+            const errors = App.validateBill(data);
+            if (errors.length) {
+                errorBox.innerHTML = errors.map(m => `<div>${App.escapeHtml(m)}</div>`).join("");
+                errorBox.classList.remove("d-none");
+                errorBox.scrollIntoView({ behavior: "smooth", block: "center" });
+                return;
+            }
+            errorBox.classList.add("d-none");
+
+            const now = new Date().toISOString();
+            const bill = editing
+                ? { ...editing, ...data, updatedAt: now }
+                : { v: 2, id: App.newId(), ...data, createdAt: now, updatedAt: now };
+
+            if (!App.upsertBill(bill)) return;
+
+            // Show the month of this bill on the next page so the user sees it straight away.
+            const d = App.parseISO(bill.dueDate);
+            App.setPeriod(d.year, d.month);
+            App.flash(editing ? "Bill updated successfully!" : "Bill added successfully!", "success");
+            window.location.href = "bills-list.html";
+        });
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

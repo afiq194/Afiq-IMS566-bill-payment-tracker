@@ -4,408 +4,376 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Bills - Bill Payment Tracker</title>
+    <meta name="description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Bill Payment Tracker">
+    <meta property="og:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta property="og:url" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/">
+    <meta property="og:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bill Payment Tracker">
+    <meta name="twitter:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta name="twitter:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+    <script>App.requireLogin();</script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+        .content-wrapper { flex: 1; }
         .navbar-custom { background-color: #ffffff; border-bottom: 1px solid #e2e8f0; }
         .navbar-custom .navbar-brand { color: #0f172a; font-weight: 700; }
         .navbar-custom .nav-link { color: #64748b; font-weight: 500; }
         .navbar-custom .nav-link.active { color: #6366f1 !important; }
-        
-        .card-custom { border-radius: 24px; border: none; background-color: #ffffff; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
-        .table-custom th { font-weight: 600; color: #64748b; background-color: #f8fafc; border: none; padding: 16px; }
-        .table-custom td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
-        
         .btn-add-bill { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; font-weight: 600; border: none; padding: 10px 20px; border-radius: 12px; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2); }
         .btn-add-bill:hover { background: linear-gradient(135deg, #4338ca, #4f46e5); color: white; transform: translateY(-2px); box-shadow: 0 6px 12px -1px rgba(99, 102, 241, 0.3); }
-        
+        .period-select { border-radius: 12px; min-width: 120px; }
+        .period-chip { display: inline-flex; align-items: center; gap: 6px; background-color: #eef2ff; color: #4f46e5; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 999px; }
+        .empty-state { border-radius: 24px; background: #ffffff; padding: 48px 24px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .empty-state .empty-icon { width: 72px; height: 72px; border-radius: 50%; background: #eef2ff; color: #6366f1; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 16px; }
+        footer { background-color: #ffffff; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 14px; }
+        .card-custom { border-radius: 24px; border: none; background-color: #ffffff; padding: 30px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .table-custom th { font-weight: 600; color: #64748b; background-color: #f8fafc; border: none; padding: 16px; white-space: nowrap; }
+        .table-custom td { padding: 16px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
+        /* Keep the Action column visible on small screens */
+        .table-custom th:last-child, .table-custom td:last-child { position: sticky; right: 0; background-color: #ffffff; box-shadow: -6px 0 8px -6px rgba(15, 23, 42, 0.12); }
+        .table-custom th:last-child { background-color: #f8fafc; }
         .badge-paid { background-color: #ecfdf5; color: #059669; border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 0.85rem; }
         .badge-pending { background-color: #fffbeb; color: #d97706; border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 0.85rem; }
         .badge-overdue { background-color: #fff1f2; color: #e11d48; border-radius: 8px; padding: 6px 12px; font-weight: 600; font-size: 0.85rem; }
-        
-        .btn-delete { background-color: #fff1f2; color: #e11d48; border: none; padding: 8px 12px; border-radius: 8px; transition: all 0.2s ease; }
-        .btn-delete:hover { background-color: #ffe4e6; color: #be123c; transform: scale(1.05); }
-
+        .btn-icon { border: none; padding: 8px 11px; border-radius: 8px; transition: all 0.2s ease; }
+        .btn-icon:hover { transform: scale(1.05); }
+        .btn-delete { background-color: #fff1f2; color: #e11d48; }
+        .btn-delete:hover { background-color: #ffe4e6; color: #be123c; }
+        .btn-edit { background-color: #eef2ff; color: #4f46e5; }
+        .btn-edit:hover { background-color: #e0e7ff; color: #4338ca; }
+        .btn-pay { background-color: #ecfdf5; color: #059669; }
+        .btn-pay:hover { background-color: #d1fae5; color: #047857; }
         .chart-card-custom { border-radius: 24px; border: none; background-color: #ffffff; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
         .chart-wrapper { position: relative; width: 100%; height: 280px; display: flex; justify-content: center; align-items: center; }
+        .search-box { border-radius: 12px; max-width: 280px; }
+        .sort-btn { background: none; border: none; padding: 0; font: inherit; font-weight: 600; color: inherit; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
+        .sort-btn i { font-size: 11px; color: #cbd5e1; }
+        .sort-btn:hover, .sort-btn:hover i { color: #6366f1; }
+        th[aria-sort] .sort-btn, th[aria-sort] .sort-btn i { color: #4f46e5; }
     </style>
 </head>
 <body>
-
-    <script>
-        if (!sessionStorage.getItem("isLoggedIn")) {
-            alert("Unauthorized access! Please login first.");
-            window.location.href = "index.html";
-        }
-    </script>
-
+    <div class="content-wrapper">
     <nav class="navbar navbar-expand-lg navbar-custom py-3 mb-5 shadow-sm">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
-                <span class="text-primary me-2" style="color: #6366f1 !important;"><i class="fa-solid fa-wallet"></i></span> Bill Payment Tracker
+                <i class="fa-solid fa-wallet me-2" style="color: #6366f1;"></i>Bill Payment Tracker
             </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto gap-2">
                     <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="bills-list.html"><i class="fa-solid fa-wallet me-1"></i> My Bills</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="bills-list.html" aria-current="page"><i class="fa-solid fa-wallet me-1"></i> My Bills</a></li>
                     <li class="nav-item"><a class="nav-link" href="categories.html"><i class="fa-solid fa-layer-group me-1"></i> Categories</a></li>
                     <li class="nav-item">
-                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 ms-lg-3" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout</button>
+                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 ms-lg-3" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout</button>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        <div class="row g-4 mb-5">
-            <div class="col-md-7">
-                <div class="chart-card-custom shadow-sm h-100">
-                    <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Monthly Performance Status</h5>
-                    <div class="chart-wrapper">
-                        <canvas id="stackedStatusChart"></canvas>
+        <div class="container">
+            <div class="row g-4 mb-5" id="chartsRow">
+                <div class="col-md-7">
+                    <div class="chart-card-custom shadow-sm h-100">
+                        <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Monthly Performance Status (<span id="stackedYear"></span>)</h5>
+                        <div class="chart-wrapper">
+                            <canvas id="stackedStatusChart" aria-label="Monthly status chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="chart-card-custom shadow-sm h-100">
+                        <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Provider Share Breakdown</h5>
+                        <div class="chart-wrapper">
+                            <canvas id="providerPieChart" aria-label="Provider share chart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-5">
-                <div class="chart-card-custom shadow-sm h-100">
-                    <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Provider Share Breakdown</h5>
-                    <div class="chart-wrapper">
-                        <canvas id="providerPieChart"></canvas>
+            <div class="card-custom shadow-sm mb-5">
+                <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+                    <div>
+                        <h2 class="fw-bold mb-1">My Bills</h2>
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="period-chip"><i class="fa-regular fa-calendar"></i><span id="periodLabel"></span></span>
+                            <span class="text-muted small" id="periodSummary"></span>
+                        </div>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <a href="add-new-bill.html" class="btn btn-add-bill shadow-sm"><i class="fa-solid fa-plus"></i> Add New Bill</a>
+                        <div class="d-flex align-items-center gap-2">
+                        <select class="form-select shadow-sm period-select" id="yearFilter" aria-label="Filter by year"></select>
+                        <select class="form-select shadow-sm period-select" id="monthFilter" aria-label="Filter by month"></select>
+                    </div>
                     </div>
                 </div>
-            </div>
-        </div>
 
-        <div class="card-custom shadow-sm mb-5">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
-                <div>
-                    <h2 class="fw-bold mb-1">My Bills</h2>
-                    <p class="text-muted small mb-0">Manage and track all your logged utilities.</p>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <input type="search" class="form-control search-box shadow-sm" id="searchInput" placeholder="Search name, provider or category" aria-label="Search bills">
+                    <button type="button" class="btn btn-outline-secondary rounded-3 btn-sm px-3 py-2" id="exportBtn"><i class="fa-solid fa-file-csv me-1"></i> Export CSV</button>
                 </div>
-                <div class="d-flex align-items-center gap-3">
-                    <a href="add-new-bill.html" class="btn btn-add-bill shadow-sm"><i class="fa-solid fa-plus"></i> Add New Bill</a>
-                    
-                    <select class="form-select rounded-3 shadow-sm w-auto" id="listPeriodFilter" onchange="renderBillsTable()">
-                        <option value="annual" selected>Annual Summary (Jan-June 2026)</option>
-                        <option value="current">Current Month (June 2026)</option>
-                        <option value="May">May 2026</option>
-                        <option value="previous">April 2026</option>
-                        <option value="Mar">March 2026</option>
-                        <option value="Feb">February 2026</option>
-                        <option value="Jan">January 2026</option>
-                    </select>
-                </div>
-            </div>
 
-            <div class="table-responsive">
-                <table class="table table-custom align-middle">
-                    <thead>
-                        <tr>
-                            <th>Bill Name</th>
-                            <th>Provider / Category</th>
-                            <th>Amount</th>
-                            <th>Due Date</th>
-                            <th>Status</th>
-                            <th class="text-center">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="billsTableBody">
-                    </tbody>
-                </table>
+                <div class="table-responsive">
+                    <table class="table table-custom align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th data-sort="name"><button type="button" class="sort-btn">Bill Name <i class="fa-solid fa-sort"></i></button></th>
+                                <th data-sort="provider"><button type="button" class="sort-btn">Provider / Category <i class="fa-solid fa-sort"></i></button></th>
+                                <th data-sort="amount"><button type="button" class="sort-btn">Amount <i class="fa-solid fa-sort"></i></button></th>
+                                <th data-sort="dueDate"><button type="button" class="sort-btn">Due Date <i class="fa-solid fa-sort"></i></button></th>
+                                <th data-sort="status"><button type="button" class="sort-btn">Status <i class="fa-solid fa-sort"></i></button></th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billsTableBody"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
 
-    <footer class="text-center py-4 text-muted mt-auto" style="font-size: 14px; border-top: 1px solid #e2e8f0; background-color: #ffffff;">
+    <footer class="py-4 text-center mt-auto">
         <div class="container">
-            <p class="mb-0">&copy; 2026 Muhamad Afiq Afnan. All Rights Reserved.</p>
+            <span class="text-muted">&copy; <span data-current-year>2026</span> Muhamad Afiq Afnan. All Rights Reserved.</span>
         </div>
     </footer>
 
-    <script>
-        let stackedChartInstance = null;
-        let pieChartInstance = null;
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-        document.addEventListener("DOMContentLoaded", function() {
-            renderBillsTable();
+    <script>
+        App.initPage();
+
+        let stackedChart = null, pieChart = null;
+        let lastVisible = [];
+
+        // Click a column title to order the table by it; click again to reverse.
+        const SORT_KEY = "bpt_bill_sort";
+        const STATUS_ORDER = { Overdue: 0, Pending: 1, Paid: 2 };
+        let sortState = { key: "dueDate", dir: "desc" };
+        try { sortState = JSON.parse(sessionStorage.getItem(SORT_KEY)) || sortState; } catch (e) { }
+
+        function compareBills(a, b) {
+            let result = 0;
+            switch (sortState.key) {
+                case "name": result = a.name.localeCompare(b.name); break;
+                case "provider": result = a.provider.localeCompare(b.provider) || a.category.localeCompare(b.category); break;
+                case "amount": result = a.amount - b.amount; break;
+                case "status": result = STATUS_ORDER[App.effectiveStatus(a)] - STATUS_ORDER[App.effectiveStatus(b)]; break;
+                default: result = a.dueDate.localeCompare(b.dueDate);
+            }
+            if (sortState.dir === "desc") result = -result;
+            // Same value: newest due date first, then by name.
+            return result || b.dueDate.localeCompare(a.dueDate) || a.name.localeCompare(b.name);
+        }
+
+        function updateSortIcons() {
+            document.querySelectorAll("th[data-sort]").forEach(th => {
+                const active = th.dataset.sort === sortState.key;
+                const icon = th.querySelector("i");
+                icon.className = "fa-solid " + (active ? (sortState.dir === "asc" ? "fa-sort-up" : "fa-sort-down") : "fa-sort");
+                if (active) th.setAttribute("aria-sort", sortState.dir === "asc" ? "ascending" : "descending");
+                else th.removeAttribute("aria-sort");
+            });
+        }
+
+        document.querySelectorAll("th[data-sort] .sort-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+                const key = this.closest("th").dataset.sort;
+                if (sortState.key === key) {
+                    sortState.dir = sortState.dir === "asc" ? "desc" : "asc";
+                } else {
+                    // Amount and due date start with the biggest / newest first; text starts A to Z.
+                    sortState = { key, dir: (key === "amount" || key === "dueDate") ? "desc" : "asc" };
+                }
+                sessionStorage.setItem(SORT_KEY, JSON.stringify(sortState));
+                renderTable(App.getPeriod());
+            });
         });
 
-        function getUserBillsKey() {
-            const currentUser = sessionStorage.getItem("currentUser") || "User";
-            return `storedBills_${currentUser.toLowerCase()}`;
+        function visibleBills(period) {
+            const query = document.getElementById("searchInput").value.trim().toLowerCase();
+            return App.loadBills()
+                .filter(b => App.inPeriod(b, period))
+                .filter(b => !query || [b.name, b.provider, b.category].some(v => v.toLowerCase().includes(query)))
+                .sort(compareBills);
         }
 
-        function initDataIfEmptyInList() {
-            const userBillsKey = getUserBillsKey();
-            const currentData = localStorage.getItem(userBillsKey);
-            if (!currentData || JSON.parse(currentData).length === 0) {
-                const freshBackup = [
-                    { id: "b1", name: "Hotlink Postpaid", provider: "Maxis Berhad/Telecommunication", amount: 35.00, date: "Jan 01, 2026", period: "Jan", status: "Paid" },
-                    { id: "b2", name: "Maybank Car Loan", provider: "Maybank Islamic/Financial Loans", amount: 191.00, date: "Jan 10, 2026", period: "Jan", status: "Paid" },
-                    { id: "b3", name: "AIA Insurance", provider: "Prudential Assurance/Insurance", amount: 115.00, date: "Jan 10, 2026", period: "Jan", status: "Paid" },
-                    { id: "b4", name: "TNB Electricity", provider: "Tenaga Nasional Berhad/Utility", amount: 150.00, date: "Jan 28, 2026", period: "Jan", status: "Paid" },
-                    { id: "b5", name: "AKSB Water", provider: "Air Kelantan Sdn Bhd/Utility", amount: 75.00, date: "Jan 28, 2026", period: "Jan", status: "Paid" },
-
-                    { id: "b6", name: "Hotlink Postpaid", provider: "Maxis Berhad/Telecommunication", amount: 35.00, date: "Feb 01, 2026", period: "Feb", status: "Paid" },
-                    { id: "b7", name: "Coway Water Filter", provider: "Coway Malaysia/Home Appliances", amount: 30.00, date: "Feb 05, 2026", period: "Feb", status: "Paid" },
-                    { id: "b8", name: "Maybank Car Loan", provider: "Maybank Islamic/Financial Loans", amount: 191.00, date: "Feb 10, 2026", period: "Feb", status: "Paid" },
-                    { id: "b9", name: "AIA Insurance", provider: "Prudential Assurance/Insurance", amount: 115.00, date: "Feb 10, 2026", period: "Feb", status: "Paid" },
-                    { id: "b10", name: "TNB Electricity", provider: "Tenaga Nasional Berhad/Utility", amount: 130.00, date: "Feb 28, 2026", period: "Feb", status: "Paid" },
-                    { id: "b11", name: "AKSB Water", provider: "Air Kelantan Sdn Bhd / Utility", amount: 65.00, date: "Feb 28, 2026", period: "Feb", status: "Paid" },
-
-                    { id: "b12", name: "Hotlink Postpaid", provider: "Maxis Berhad/Telecommunication", amount: 35.00, date: "Mar 01, 2026", period: "Mar", status: "Paid" },
-                    { id: "b13", name: "Coway Water Filter", provider: "Coway Malaysia / Home Appliances", amount: 30.00, date: "Mar 05, 2026", period: "Mar", status: "Paid" },
-                    { id: "b14", name: "Maybank Car Loan", provider: "Maybank Islamic/Financial Loans", amount: 191.00, date: "Mar 10, 2026", period: "Mar", status: "Paid" },
-                    { id: "b15", name: "AIA Insurance", provider: "Prudential Assurance/Insurance", amount: 115.00, date: "Mar 10, 2026", period: "Mar", status: "Paid" },
-                    { id: "b16", name: "Unifi Broadband", provider: "Telekom Malaysia/Internet", amount: 85.00, date: "Mar 15, 2026", period: "Mar", status: "Paid" },
-                    { id: "b17", name: "TNB Electricity", provider: "Tenaga Nasional Berhad/Utility", amount: 160.00, date: "Mar 28, 2026", period: "Mar", status: "Paid" },
-                    { id: "b18", name: "AKSB Water", provider: "Air Kelantan Sdn Bhd/Utility", amount: 80.00, date: "Mar 28, 2026", period: "Mar", status: "Paid" },
-
-                    { id: "b19", name: "Hotlink Postpaid", provider: "Maxis Berhad/Telecommunication", amount: 35.00, date: "Apr 01, 2026", period: "previous", status: "Paid" },
-                    { id: "b20", name: "Coway Water Filter", provider: "Coway Malaysia/Home Appliances", amount: 30.00, date: "Apr 05, 2026", period: "previous", status: "Paid" },
-                    { id: "b21", name: "Netflix", provider: "Netflix/Entertainment", amount: 49.00, date: "Apr 08, 2026", period: "previous", status: "Paid" },
-                    { id: "b22", name: "Maybank Car Loan", provider: "Maybank Islamic/Financial Loans", amount: 191.00, date: "Apr 10, 2026", period: "previous", status: "Paid" },
-                    { id: "b23", name: "AIA Insurance", provider: "Prudential Assurance/Insurance", amount: 115.00, date: "Apr 10, 2026", period: "previous", status: "Paid" },
-                    { id: "b24", name: "Unifi Broadband", provider: "Telekom Malaysia/Internet", amount: 85.00, date: "Apr 15, 2026", period: "previous", status: "Paid" },
-                    { id: "b25", name: "TNB Electricity", provider: "Tenaga Nasional Berhad/Utility", amount: 120.00, date: "Apr 28, 2026", period: "previous", status: "Paid" },
-                    { id: "b26", name: "AKSB Water", provider: "Air Kelantan Sdn Bhd/Utility", amount: 60.00, date: "Apr 28, 2026", period: "previous", status: "Paid" },
-
-                    { id: "b27", name: "Hotlink Postpaid", provider: "Maxis Berhad/Telecommunication", amount: 35.00, date: "May 01, 2026", period: "May", status: "Paid" },
-                    { id: "b28", name: "Coway Water Filter", provider: "Coway Malaysia/Home Appliances", amount: 30.00, date: "May 05, 2026", period: "May", status: "Paid" },
-                    { id: "b29", name: "Netflix", provider: "Netflix/Entertainment", amount: 49.00, date: "May 08, 2026", period: "May", status: "Paid" },
-                    { id: "b30", name: "Maybank Car Loan", provider: "Maybank Islamic/Financial Loans", amount: 191.00, date: "May 10, 2026", period: "May", status: "Paid" },
-                    { id: "b31", name: "AIA Insurance", provider: "Prudential Assurance/Insurance", amount: 115.00, date: "May 10, 2026", period: "May", status: "Paid" },
-                    { id: "b32", name: "Unifi Broadband", provider: "Telekom Malaysia / Internet", amount: 85.00, date: "May 15, 2026", period: "May", status: "Overdue" },
-                    { id: "b33", name: "TNB Electricity", provider: "Tenaga Nasional Berhad/Utility", amount: 170.00, date: "May 28, 2026", period: "May", status: "Overdue" },
-                    { id: "b34", name: "AKSB Water", provider: "Air Kelantan Sdn Bhd/Utility", amount: 85.00, date: "May 28, 2026", period: "May", status: "Overdue" },
-
-                    { id: "b35", name: "Hotlink Postpaid", provider: "Maxis Berhad/Telecommunication", amount: 35.00, date: "June 01, 2026", period: "current", status: "Paid" },
-                    { id: "b36", name: "YouTube", provider: "YouTube/Entertainment", amount: 29.00, date: "June 03, 2026", period: "current", status: "Paid" },
-                    { id: "b37", name: "Netflix", provider: "Netflix/Entertainment", amount: 49.00, date: "June 08, 2026", period: "current", status: "Pending" },
-                    { id: "b38", name: "Maybank Car Loan", provider: "Maybank Islamic/Financial Loans", amount: 191.00, date: "June 10, 2026", period: "current", status: "Pending" },
-                    { id: "b39", name: "AIA Insurance", provider: "Prudential Assurance/Insurance", amount: 115.00, date: "June 10, 2026", period: "current", status: "Pending" },
-                    { id: "b40", name: "Unifi Broadband", provider: "Telekom Malaysia/Internet", amount: 85.00, date: "June 15, 2026", period: "current", status: "Pending" },
-                    { id: "b41", name: "TNB Electricity", provider: "Tenaga Nasional Berhad/Utility", amount: 150.00, date: "June 28, 2026", period: "current", status: "Pending" },
-                    { id: "b42", name: "AKSB Water", provider: "Air Kelantan Sdn Bhd/Utility", amount: 75.00, date: "June 28, 2026", period: "current", status: "Pending" }
-                ];
-                localStorage.setItem(userBillsKey, JSON.stringify(freshBackup));
-            }
-        }
-
-        function getBillDateObject(bill) {
-            const dateStr = bill.date || bill.dueDate;
-            if (dateStr && !isNaN(Date.parse(dateStr))) {
-                return new Date(dateStr);
-            }
-            
-            const period = (bill.period || "current").toLowerCase();
-            if (period === "june" || period === "jun" || period === "current") return new Date("2026-06-15");
-            if (period === "may") return new Date("2026-05-15");
-            if (period === "previous" || period.includes("apr")) return new Date("2026-04-15");
-            if (period.includes("mar")) return new Date("2026-03-15");
-            if (period.includes("feb")) return new Date("2026-02-15");
-            if (period.includes("jan")) return new Date("2026-01-15");
-            
-            return new Date(0); 
-        }
-
-        function renderBillsTable() {
-            initDataIfEmptyInList();
-            const userBillsKey = getUserBillsKey();
-            let bills = JSON.parse(localStorage.getItem(userBillsKey)) || [];
-            const selectedPeriod = document.getElementById("listPeriodFilter").value;
+        function renderTable(period) {
+            updateSortIcons();
+            const bills = visibleBills(period);
+            lastVisible = bills;
             const tbody = document.getElementById("billsTableBody");
-            
-            tbody.innerHTML = "";
+            document.getElementById("periodLabel").textContent = App.periodLabel(period);
+            const total = bills.reduce((t, b) => t + b.amount, 0);
+            document.getElementById("periodSummary").textContent = period
+                ? `${bills.length} bill${bills.length === 1 ? "" : "s"} \u00b7 Total ${App.formatRM(total)}`
+                : "";
 
-            bills.sort((a, b) => {
-                return getBillDateObject(b) - getBillDateObject(a);
-            });
-
-            let monthsLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June'];
-            let stackedData = {
-                'Paid': [0, 0, 0, 0, 0, 0],
-                'Pending': [0, 0, 0, 0, 0, 0],
-                'Overdue': [0, 0, 0, 0, 0, 0]
-            };
-            let providerCounts = {};
-
-            bills.forEach(bill => {
-                let bId = bill.id;
-                let bName = bill.name || bill.billName || "New Bill";
-                let bProvider = bill.provider || bill.category || "General";
-                let bAmount = parseFloat(bill.amount || bill.billAmount) || 0;
-                let bDate = bill.date || bill.dueDate || "June 2026";
-                let bStatus = bill.status || "Paid";
-                let bPeriod = bill.period || "current";
-
-                if (bDate.includes("-") && bDate.length === 10) {
-                    const parts = bDate.split("-");
-                    const months = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"];
-                    const monthIndex = parseInt(parts[1], 10) - 1;
-                    if (monthIndex >= 0 && monthIndex < 12) {
-                        bDate = `${months[monthIndex]} ${parts[2]}, ${parts[0]}`;
-                    }
-                }
-
-                let shouldInclude = false;
-                if (selectedPeriod === "annual") {
-                    shouldInclude = true;
-                } else {
-                    const p = bPeriod.toLowerCase();
-                    const s = selectedPeriod.toLowerCase();
-                    
-                    if (s === "current") {
-                        if (p === "current" || p === "june" || p === "jun" || p === "-06") {
-                            shouldInclude = true;
-                        }
-                    } else if (s === "may") {
-                        if (p === "may" || p === "-05") {
-                            shouldInclude = true;
-                        }
-                    } else if (s === "previous" && (p === "previous" || p.includes("april") || p.includes("apr") || p.includes("-04"))) {
-                        shouldInclude = true;
-                    } else if (s === "jan" && (p.includes("jan") || p.includes("-01"))) {
-                        shouldInclude = true;
-                    } else if (s === "feb" && (p.includes("feb") || p.includes("-02"))) {
-                        shouldInclude = true;
-                    } else if (s === "mar" && (p.includes("mar") || p.includes("-03"))) {
-                        shouldInclude = true;
-                    }
-                }
-
-                let pLower = bPeriod.toLowerCase();
-                let mIdx = -1;
-                if (pLower === "jan" || pLower.includes("-01")) mIdx = 0;
-                else if (pLower === "feb" || pLower.includes("-02")) mIdx = 1;
-                else if (pLower === "mar" || pLower.includes("-03")) mIdx = 2;
-                else if (pLower === "previous" || pLower.includes("april") || pLower.includes("apr") || pLower.includes("-04")) mIdx = 3;
-                else if (pLower === "may" || pLower.includes("-05")) mIdx = 4;
-                else if (pLower === "current" || pLower === "june" || pLower === "jun" || pLower.includes("-06")) mIdx = 5;
-
-                if (mIdx !== -1 && stackedData[bStatus]) {
-                    stackedData[bStatus][mIdx] += bAmount;
-                }
-
-                if (shouldInclude) {
-                    let badgeClass = "badge-pending";
-                    if (bStatus === "Paid") badgeClass = "badge-paid";
-                    if (bStatus === "Overdue") badgeClass = "badge-overdue";
-
-                    const row = `
-                        <tr>
-                            <td class="fw-semibold text-dark">${bName}</td>
-                            <td class="text-muted small">${bProvider}</td>
-                            <td class="fw-bold">RM ${bAmount.toFixed(2)}</td>
-                            <td class="text-secondary">${bDate}</td>
-                            <td><span class="${badgeClass}">${bStatus}</span></td>
-                            <td class="text-center">
-                                <button class="btn btn-delete animate-btn" onclick="deleteBill('${bId}')">
-                                    <i class="fa-solid fa-trash-can"></i>
-                                </button>
-                            </td>
-                        </tr>
-                    `;
-                    tbody.innerHTML += row;
-
-                    providerCounts[bProvider] = (providerCounts[bProvider] || 0) + 1;
-                }
-            });
-
-            if (tbody.innerHTML === "") {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">No bills found for this period.</td></tr>`;
+            if (!period) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-5"><i class="fa-solid fa-receipt d-block mb-2 fs-3" style="color:#6366f1"></i>No bills yet. Click <strong>Add New Bill</strong> to get started.</td></tr>`;
+                return;
+            }
+            if (bills.length === 0) {
+                const searching = document.getElementById("searchInput").value.trim() !== "";
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">${searching ? "No bills match your search." : "No bills found for this period."}</td></tr>`;
+                return;
             }
 
-            generateListCharts(stackedData, providerCounts);
+            // Every value from storage goes through App.escapeHtml before it is put into the page.
+            tbody.innerHTML = bills.map(b => {
+                const status = App.effectiveStatus(b);
+                const badge = { Paid: "badge-paid", Pending: "badge-pending", Overdue: "badge-overdue" }[status];
+                const id = App.escapeHtml(b.id);
+                const payBtn = status === "Paid" ? "" :
+                    `<button class="btn btn-icon btn-pay" type="button" data-action="pay" data-id="${id}" title="Mark as paid" aria-label="Mark ${App.escapeHtml(b.name)} as paid"><i class="fa-solid fa-check"></i></button>`;
+                return `
+                    <tr>
+                        <td class="fw-semibold text-dark">${App.escapeHtml(b.name)}</td>
+                        <td class="text-muted small">${App.escapeHtml(b.provider)}<br><span class="text-secondary">${App.escapeHtml(b.category)}</span></td>
+                        <td class="fw-bold text-nowrap">${App.formatRM(b.amount)}</td>
+                        <td class="text-secondary text-nowrap">${App.formatDate(b.dueDate)}</td>
+                        <td><span class="${badge}">${status}</span></td>
+                        <td class="text-center text-nowrap">
+                            ${payBtn}
+                            <a class="btn btn-icon btn-edit" href="add-new-bill.html?id=${encodeURIComponent(b.id)}" title="Edit bill" aria-label="Edit ${App.escapeHtml(b.name)}"><i class="fa-solid fa-pen"></i></a>
+                            <button class="btn btn-icon btn-delete" type="button" data-action="delete" data-id="${id}" title="Delete bill" aria-label="Delete ${App.escapeHtml(b.name)}"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>`;
+            }).join("");
         }
 
-        function generateListCharts(stackedData, providerCounts) {
-            const ctxStacked = document.getElementById('stackedStatusChart').getContext('2d');
-            if (stackedChartInstance) stackedChartInstance.destroy();
-
-            stackedChartInstance = new Chart(ctxStacked, {
-                type: 'bar',
+        function renderCharts(period) {
+            document.getElementById("chartsRow").classList.toggle("d-none", !period);
+            if (!period) return;
+            const all = App.loadBills();
+            document.getElementById("stackedYear").textContent = period.year;
+            const monthly = App.monthlyTotals(all, period.year);
+            if (stackedChart) stackedChart.destroy();
+            stackedChart = new Chart(document.getElementById("stackedStatusChart"), {
+                type: "bar",
                 data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'June'],
+                    labels: App.MONTHS,
                     datasets: [
-                        { label: 'Paid', data: stackedData['Paid'], backgroundColor: '#6366f1' },
-                        { label: 'Pending', data: stackedData['Pending'], backgroundColor: '#f59e0b' },
-                        { label: 'Overdue', data: stackedData['Overdue'], backgroundColor: '#f43f5e' }
+                        { label: "Paid", data: monthly.Paid, backgroundColor: "#6366f1" },
+                        { label: "Pending", data: monthly.Pending, backgroundColor: "#f59e0b" },
+                        { label: "Overdue", data: monthly.Overdue, backgroundColor: "#f43f5e" }
                     ]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: 'bottom' } },
-                    scales: {
-                        x: { stacked: true, grid: { display: false } },
-                        y: { stacked: true, beginAtZero: true, grid: { color: '#f1f5f9' } }
-                    }
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: "bottom" } },
+                    scales: { x: { stacked: true, grid: { display: false } }, y: { stacked: true, beginAtZero: true, grid: { color: "#f1f5f9" } } }
                 }
             });
 
-            let pieLabels = Object.keys(providerCounts);
-            let pieValues = Object.values(providerCounts);
-
-            if (pieLabels.length === 0) {
-                pieLabels = ['No Data'];
-                pieValues = [1];
-            }
-
-            const ctxPie = document.getElementById('providerPieChart').getContext('2d');
-            if (pieChartInstance) pieChartInstance.destroy();
-
-            pieChartInstance = new Chart(ctxPie, {
-                type: 'pie',
+            const providerCounts = {};
+            all.filter(b => App.inPeriod(b, period)).forEach(b => { providerCounts[b.provider] = (providerCounts[b.provider] || 0) + 1; });
+            let labels = Object.keys(providerCounts), values = Object.values(providerCounts);
+            const empty = labels.length === 0;
+            if (empty) { labels = ["No Data"]; values = [1]; }
+            if (pieChart) pieChart.destroy();
+            pieChart = new Chart(document.getElementById("providerPieChart"), {
+                type: "pie",
                 data: {
-                    labels: pieLabels,
+                    labels,
                     datasets: [{
-                        data: pieValues,
-                        backgroundColor: [
-                            '#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#3b82f6', 
-                            '#8b5cf6', '#ec4899', '#64748b', '#06b6d4', '#14b8a6'
-                        ],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
+                        data: values,
+                        backgroundColor: empty ? ["#e2e8f0"] : ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#3b82f6", "#8b5cf6", "#ec4899", "#64748b", "#06b6d4", "#14b8a6"],
+                        borderWidth: 2, borderColor: "#ffffff"
                     }]
                 },
                 options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { 
-                        legend: { 
-                            position: 'right',
-                            labels: { boxWidth: 12, font: { size: 11 } }
-                        } 
-                    }
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { position: "right", labels: { boxWidth: 12, font: { size: 11 } } }, tooltip: { enabled: !empty } }
                 }
             });
         }
 
-        function deleteBill(billId) {
-            if (confirm("Are you sure you want to delete this bill?")) {
-                const userBillsKey = getUserBillsKey();
-                let bills = JSON.parse(localStorage.getItem(userBillsKey)) || [];
-                bills = bills.filter(bill => bill.id !== billId);
-                localStorage.setItem(userBillsKey, JSON.stringify(bills));
-                renderBillsTable();
-            }
+        function renderView(period) {
+            renderTable(period);
+            renderCharts(period);
         }
 
-        function logout() {
-            sessionStorage.clear();
-            window.location.href = "index.html";
+        // Rebuilds the Year list too, because deleting or restoring a bill can add or remove a year.
+        function renderAll() {
+            const period = App.setupPeriodFilter(document.getElementById("yearFilter"), document.getElementById("monthFilter"), App.loadBills(), renderView);
+            renderView(period);
         }
+
+        // Buttons in the table (one listener for all rows)
+        document.getElementById("billsTableBody").addEventListener("click", function (e) {
+            const btn = e.target.closest("button[data-action]");
+            if (!btn) return;
+            const id = btn.dataset.id;
+
+            if (btn.dataset.action === "delete") {
+                const deleted = App.deleteBill(id);
+                if (!deleted) return;
+                renderAll();
+                App.toast(`"${deleted.bill.name}" deleted.`, {
+                    actionLabel: "Undo",
+                    duration: 8000,
+                    onAction: () => {
+                        App.restoreBill(deleted);
+                        // Go back to the month of the restored bill so the user sees it again.
+                        const d = App.parseISO(deleted.bill.dueDate);
+                        const p = App.getPeriod();
+                        if (!p || p.year !== d.year || (p.month !== 0 && p.month !== d.month)) App.setPeriod(d.year, d.month);
+                        renderAll();
+                        App.toast("Bill restored.", { type: "success" });
+                    }
+                });
+            }
+
+            if (btn.dataset.action === "pay") {
+                const bill = App.getBill(id);
+                if (!bill) return;
+                const before = bill.status;
+                bill.status = "Paid";
+                bill.updatedAt = new Date().toISOString();
+                App.upsertBill(bill);
+                renderAll();
+                App.toast(`"${bill.name}" marked as paid.`, {
+                    type: "success",
+                    actionLabel: "Undo",
+                    duration: 6000,
+                    onAction: () => {
+                        const b = App.getBill(id);
+                        if (b) { b.status = before; App.upsertBill(b); renderAll(); }
+                    }
+                });
+            }
+        });
+
+        document.getElementById("searchInput").addEventListener("input", () => renderTable(App.getPeriod()));
+
+        document.getElementById("exportBtn").addEventListener("click", function () {
+            if (lastVisible.length === 0) return App.toast("No bills to export for this period.");
+            const p = App.getPeriod();
+            const name = `bills-${p.month ? App.MONTHS_FULL[p.month - 1] + "-" : ""}${p.year}.csv`;
+            App.exportCSV(lastVisible, name);
+            App.toast(`Downloaded ${name} (${lastVisible.length} bill${lastVisible.length === 1 ? "" : "s"}). Open it with Excel.`, { type: "success", duration: 5000 });
+        });
+
+        renderAll();
     </script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

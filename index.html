@@ -4,6 +4,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Bill Payment Tracker</title>
+    <meta name="description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Bill Payment Tracker">
+    <meta property="og:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta property="og:url" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/">
+    <meta property="og:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bill Payment Tracker">
+    <meta name="twitter:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta name="twitter:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -67,6 +82,9 @@
             color: #4f46e5;
             text-decoration: underline;
         }
+        .input-group .form-control-custom { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+        .btn-eye { border: 1px solid #cbd5e1; border-left: none; background: #ffffff; color: #64748b; border-radius: 0 12px 12px 0; padding: 0 16px; min-width: 52px; }
+        .btn-eye:hover, .btn-eye:focus { background: #f8fafc; color: #6366f1; border-color: #cbd5e1; }
     </style>
 </head>
 <body>
@@ -76,24 +94,27 @@
             <h1 class="fw-bold text-dark mb-2" style="font-size: 32px; letter-spacing: -0.5px;">
                 <i class="fa-solid fa-wallet me-2" style="color: #6366f1;"></i>Bill Payment Tracker
             </h1>
-            <p class="text-muted small">Log in to manage your personal statements</p>
+            <p class="text-muted small" id="cardSubtitle">Log in to manage your personal statements</p>
         </div>
 
-        <form id="loginForm">
+        <div id="authMessage" class="alert d-none small py-2 px-3 rounded-3" role="alert"></div>
+
+        <!-- Login form -->
+        <form id="loginForm" novalidate>
             <div class="mb-3 text-start">
-                <label class="form-label form-label-custom">Username</label>
-                <input type="text" class="form-control form-control-custom" id="username" placeholder="Enter your username" required>
+                <label class="form-label form-label-custom" for="username">Username</label>
+                <input type="text" class="form-control form-control-custom" id="username" placeholder="Enter your username" autocomplete="username" maxlength="20" required>
             </div>
             <div class="mb-4 text-start">
-                <label class="form-label form-label-custom">Password</label>
-                <input type="password" class="form-control form-control-custom" id="password" placeholder="Enter password" required>
+                <label class="form-label form-label-custom" for="password">Password</label>
+                <input type="password" class="form-control form-control-custom" id="password" placeholder="Enter password" autocomplete="current-password" required>
             </div>
-            <button type="submit" class="btn btn-primary-custom w-100 text-white">Log In</button>
-            
+            <button type="submit" class="btn btn-primary-custom w-100 text-white" id="loginBtn">Log In</button>
+
             <div class="text-center mt-3">
-                <p class="small text-muted mb-2">Don't have an account? <a href="#" id="registerBtn" class="register-link">Register here</a></p>
+                <p class="small text-muted mb-2">Don't have an account? <a href="#" id="showRegister" class="register-link">Register here</a></p>
             </div>
-            
+
             <div class="text-center mt-2">
                 <small style="color: #64748b; font-size: 0.85rem; display: block; line-height: 1.5;">
                     <strong>Demo Access for Evaluation:</strong><br>
@@ -101,66 +122,133 @@
                 </small>
             </div>
         </form>
+
+        <!-- Register form (shown when "Register here" is clicked) -->
+        <form id="registerForm" class="d-none" novalidate>
+            <div class="mb-3 text-start">
+                <label class="form-label form-label-custom" for="regUsername">Username</label>
+                <input type="text" class="form-control form-control-custom" id="regUsername" placeholder="Choose a username" autocomplete="username" maxlength="20" required>
+                <div class="form-text">3-20 characters: letters, numbers or underscore.</div>
+            </div>
+            <div class="mb-3 text-start">
+                <label class="form-label form-label-custom" for="regPassword">Password</label>
+                <div class="input-group">
+                    <input type="password" class="form-control form-control-custom" id="regPassword" placeholder="Create a password" autocomplete="new-password" required>
+                    <button class="btn btn-eye" type="button" id="togglePassword" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                </div>
+                <div class="form-text" id="strengthText">At least 6 characters.</div>
+            </div>
+            <div class="mb-4 text-start">
+                <label class="form-label form-label-custom" for="regConfirm">Confirm Password</label>
+                <input type="password" class="form-control form-control-custom" id="regConfirm" placeholder="Type the password again" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary-custom w-100 text-white" id="createBtn">Create Account</button>
+
+            <div class="text-center mt-3">
+                <p class="small text-muted mb-0">Already have an account? <a href="#" id="showLogin" class="register-link">Log in here</a></p>
+            </div>
+        </form>
     </div>
 
+    <script src="app.js"></script>
     <script>
-        if (!localStorage.getItem("tracker_users")) {
-            const defaultUser = { "user": "123" };
-            localStorage.setItem("tracker_users", JSON.stringify(defaultUser));
+        const msgBox = document.getElementById("authMessage");
+        const loginForm = document.getElementById("loginForm");
+        const registerForm = document.getElementById("registerForm");
+
+        function showMessage(text, type) {
+            msgBox.textContent = text;
+            msgBox.className = "alert small py-2 px-3 rounded-3 alert-" + (type || "danger");
+        }
+        function clearMessage() { msgBox.className = "alert d-none small py-2 px-3 rounded-3"; }
+
+        // Switch between the Log In and Register forms inside the same card.
+        function showMode(mode) {
+            const isRegister = mode === "register";
+            loginForm.classList.toggle("d-none", isRegister);
+            registerForm.classList.toggle("d-none", !isRegister);
+            document.getElementById("cardSubtitle").textContent = isRegister
+                ? "Create a new account to start tracking your bills"
+                : "Log in to manage your personal statements";
+            document.title = (isRegister ? "Register" : "Login") + " - Bill Payment Tracker";
+            clearMessage();
+            document.getElementById(isRegister ? "regUsername" : "username").focus();
         }
 
-        document.getElementById("loginForm").addEventListener("submit", function(e) {
+        document.getElementById("showRegister").addEventListener("click", e => { e.preventDefault(); showMode("register"); });
+        document.getElementById("showLogin").addEventListener("click", e => { e.preventDefault(); showMode("login"); });
+
+        // Already logged in? Go straight to the dashboard.
+        if (App.isLoggedIn()) window.location.replace("dashboard.html");
+
+        const params = new URLSearchParams(location.search);
+        if (params.get("mode") === "register") showMode("register");
+        if (params.get("auth") === "required") showMessage("Please log in first to continue.", "warning");
+
+        // Upgrade old plain-text accounts and create the demo account if needed.
+        App.migrateUsers();
+
+        loginForm.addEventListener("submit", async function (e) {
             e.preventDefault();
-            
-            const usernameInput = document.getElementById("username").value.trim().toLowerCase();
-            const passwordInput = document.getElementById("password").value;
+            const username = document.getElementById("username").value.trim().toLowerCase();
+            const password = document.getElementById("password").value;
+            if (!username || !password) return showMessage("Please enter your username and password.");
 
-            if (!usernameInput || !passwordInput) return;
-
-            let registeredUsers = JSON.parse(localStorage.getItem("tracker_users"));
-
-            if (registeredUsers[usernameInput] !== undefined) {
-                if (registeredUsers[usernameInput] === passwordInput) {
-                    sessionStorage.setItem("isLoggedIn", "true");
-                    
-                    const formattedUser = usernameInput.charAt(0).toUpperCase() + usernameInput.slice(1);
-                    sessionStorage.setItem("currentUser", formattedUser); 
-                    
-                    window.location.href = "dashboard.html";
-                } else {
-                    alert("Invalid username or password! Please try again.");
-                }
+            const result = await App.verifyLogin(username, password);
+            if (result === "ok") {
+                App.startSession(username);
+                window.location.href = "dashboard.html";
+            } else if (result === "wrong-password") {
+                showMessage("Invalid username or password. Please try again.");
             } else {
-                alert("Account does not exist! Please enter a new Username & Password and click 'Register here'.");
+                showMessage("Account does not exist. Click 'Register here' to create one.", "warning");
             }
         });
 
-        document.getElementById("registerBtn").addEventListener("click", function(e) {
+        // Show / hide the password while typing it.
+        document.getElementById("togglePassword").addEventListener("click", function () {
+            const input = document.getElementById("regPassword");
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            this.innerHTML = show ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+            this.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        });
+
+        // Simple password strength hint.
+        document.getElementById("regPassword").addEventListener("input", function () {
+            const p = this.value;
+            const text = document.getElementById("strengthText");
+            let score = 0;
+            if (p.length >= 6) score++;
+            if (p.length >= 10) score++;
+            if (/[A-Z]/.test(p) && /[a-z]/.test(p)) score++;
+            if (/\d/.test(p)) score++;
+            if (/[^A-Za-z0-9]/.test(p)) score++;
+            if (p.length < 6) { text.textContent = "At least 6 characters."; text.className = "form-text"; return; }
+            const level = score <= 2 ? ["Weak", "text-danger"] : score === 3 ? ["Medium", "text-warning"] : ["Strong", "text-success"];
+            text.textContent = "Password strength: " + level[0];
+            text.className = "form-text fw-semibold " + level[1];
+        });
+
+        registerForm.addEventListener("submit", async function (e) {
             e.preventDefault();
-            
-            const usernameInput = document.getElementById("username").value.trim().toLowerCase();
-            const passwordInput = document.getElementById("password").value;
+            const username = document.getElementById("regUsername").value.trim().toLowerCase();
+            const password = document.getElementById("regPassword").value;
+            const confirm = document.getElementById("regConfirm").value;
 
-            if (!usernameInput || !passwordInput) {
-                alert("Please enter the Username and Password you wish to create in the input fields first, then click 'Register here'!");
-                return;
+            if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+                return showMessage("Username must be 3-20 characters: letters, numbers or underscore only.");
             }
+            if (password.length < 6) return showMessage("Password must be at least 6 characters.");
+            if (password !== confirm) return showMessage("The two passwords do not match.");
 
-            let registeredUsers = JSON.parse(localStorage.getItem("tracker_users"));
-
-            if (registeredUsers[usernameInput] !== undefined) {
-                alert("This username is already registered! Please use a different name or log in.");
-            } else {
-                registeredUsers[usernameInput] = passwordInput;
-                localStorage.setItem("tracker_users", JSON.stringify(registeredUsers));
-
-                sessionStorage.setItem("isLoggedIn", "true");
-                const formattedUser = usernameInput.charAt(0).toUpperCase() + usernameInput.slice(1);
-                sessionStorage.setItem("currentUser", formattedUser); 
-
-                alert("New account '" + formattedUser + "' has been successfully registered! Redirecting to dashboard...");
-                window.location.href = "dashboard.html";
+            const result = await App.registerUser(username, password);
+            if (result === "exists") {
+                return showMessage("This username is already taken. Please choose another one or log in.", "warning");
             }
+            App.startSession(username);
+            App.flash("Account created. Welcome, " + App.currentUser() + "!", "success");
+            window.location.href = "dashboard.html";
         });
     </script>
 </body>

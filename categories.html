@@ -4,254 +4,216 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Categories - Bill Payment Tracker</title>
+    <meta name="description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <meta name="theme-color" content="#6366f1">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Bill Payment Tracker">
+    <meta property="og:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta property="og:url" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/">
+    <meta property="og:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Bill Payment Tracker">
+    <meta name="twitter:description" content="Track, filter and analyse your monthly bills with charts, due-date alerts and CSV export. Demo login: user / 123.">
+    <meta name="twitter:image" content="https://afiq194.github.io/Afiq-IMS566-bill-payment-tracker/preview.jpg">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.4/dist/chart.umd.min.js"></script>
+    <script src="app.js"></script>
+    <script>App.requireLogin();</script>
     <style>
-        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #1e293b; min-height: 100vh; display: flex; flex-direction: column; }
+        .content-wrapper { flex: 1; }
         .navbar-custom { background-color: #ffffff; border-bottom: 1px solid #e2e8f0; }
         .navbar-custom .navbar-brand { color: #0f172a; font-weight: 700; }
         .navbar-custom .nav-link { color: #64748b; font-weight: 500; }
         .navbar-custom .nav-link.active { color: #6366f1 !important; }
-        
+        .btn-add-bill { background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; font-weight: 600; border: none; padding: 10px 20px; border-radius: 12px; transition: all 0.3s ease; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 6px -1px rgba(99, 102, 241, 0.2); }
+        .btn-add-bill:hover { background: linear-gradient(135deg, #4338ca, #4f46e5); color: white; transform: translateY(-2px); box-shadow: 0 6px 12px -1px rgba(99, 102, 241, 0.3); }
+        .period-select { border-radius: 12px; min-width: 120px; }
+        .period-chip { display: inline-flex; align-items: center; gap: 6px; background-color: #eef2ff; color: #4f46e5; font-weight: 600; font-size: 13px; padding: 6px 12px; border-radius: 999px; }
+        .empty-state { border-radius: 24px; background: #ffffff; padding: 48px 24px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .empty-state .empty-icon { width: 72px; height: 72px; border-radius: 50%; background: #eef2ff; color: #6366f1; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 16px; }
+        footer { background-color: #ffffff; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 14px; }
         .accordion-premium { border: none; background: transparent; }
         .accordion-premium .accordion-item { border: none; border-radius: 16px !important; margin-bottom: 16px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); overflow: hidden; background-color: #ffffff; }
-        .accordion-premium .accordion-button { padding: 20px 24px; font-weight: 600; font-size: 16px; color: #1e293b; background-color: #ffffff; box-shadow: none; border: none; width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; }
+        .accordion-premium .accordion-button { padding: 20px 24px; font-weight: 600; font-size: 16px; color: #1e293b; background-color: #ffffff; box-shadow: none; border: none; width: 100%; text-align: left; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+        .accordion-premium .accordion-button::after { display: none; }
         .accordion-premium .accordion-button:not(.collapsed) { background-color: #f8fafc; color: #6366f1; }
-        
         .sub-list-container { display: none; background-color: #ffffff; border-top: 1px solid #f1f5f9; }
         .sub-list-container.show { display: block; }
-        .sub-list-item { padding: 14px 24px; border-bottom: 1px solid #f1f5f9; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+        .sub-list-item { padding: 14px 24px; border-bottom: 1px solid #f1f5f9; font-size: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
         .sub-list-item:last-child { border-bottom: none; }
         .chevron-icon { transition: transform 0.2s ease; color: #64748b; }
         .accordion-button:not(.collapsed) .chevron-icon { transform: rotate(180deg); color: #6366f1; }
-
         .chart-card-custom { border-radius: 24px; border: none; background-color: #ffffff; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
         .chart-wrapper { position: relative; width: 100%; height: 320px; }
     </style>
 </head>
 <body>
-
-    <script>
-        if (!sessionStorage.getItem("isLoggedIn")) {
-            alert("Unauthorized access! Please login first.");
-            window.location.href = "index.html";
-        }
-    </script>
-
+    <div class="content-wrapper">
     <nav class="navbar navbar-expand-lg navbar-custom py-3 mb-5 shadow-sm">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center" href="dashboard.html">
-                <span class="me-2" style="color: #6366f1;"><i class="fa-solid fa-wallet"></i></span> Bill Payment Tracker
+                <i class="fa-solid fa-wallet me-2" style="color: #6366f1;"></i>Bill Payment Tracker
             </a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto gap-2">
                     <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fa-solid fa-chart-pie me-1"></i> Dashboard</a></li>
                     <li class="nav-item"><a class="nav-link" href="bills-list.html"><i class="fa-solid fa-wallet me-1"></i> My Bills</a></li>
-                    <li class="nav-item"><a class="nav-link active" href="categories.html"><i class="fa-solid fa-layer-group me-1"></i> Categories</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="categories.html" aria-current="page"><i class="fa-solid fa-layer-group me-1"></i> Categories</a></li>
                     <li class="nav-item">
-                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 ms-lg-3" onclick="logout()"><i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout</button>
+                        <button class="btn btn-outline-danger btn-sm rounded-3 px-3 ms-lg-3" type="button" data-logout><i class="fa-solid fa-arrow-right-from-bracket me-1"></i> Logout</button>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <div class="container">
-        <div class="row mb-4">
-            <div class="col-md-10">
-                <span class="badge px-3 py-2 rounded-pill mb-2 fw-semibold" style="background-color: #eef2ff; color: #6366f1;">Auto-Generated Grouping</span>
-                <h2 class="fw-bold">Tracked Categories</h2>
-                <p class="text-muted">Dynamic breakdown of your recurring items categorized automatically.</p>
+        <div class="container">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+                <div>
+                    <span class="badge px-3 py-2 rounded-pill mb-2 fw-semibold" style="background-color: #eef2ff; color: #6366f1;">Auto-Generated Grouping</span>
+                    <h2 class="fw-bold">Tracked Categories</h2>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <span class="text-muted">Spending grouped by category</span>
+                        <span class="period-chip"><i class="fa-regular fa-calendar"></i><span id="periodLabel"></span></span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                        <select class="form-select shadow-sm period-select" id="yearFilter" aria-label="Filter by year"></select>
+                        <select class="form-select shadow-sm period-select" id="monthFilter" aria-label="Filter by month"></select>
+                    </div>
             </div>
-        </div>
 
-        <div class="row mb-5">
-            <div class="col-12">
-                <div class="chart-card-custom shadow-sm">
-                    <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Total Spending Distribution by Category (RM)</h5>
-                    <div class="chart-wrapper">
-                        <canvas id="categorySpendingChart"></canvas>
+            <div class="row mb-5" id="chartRow">
+                <div class="col-12">
+                    <div class="chart-card-custom shadow-sm">
+                        <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Total Spending Distribution by Category (RM)</h5>
+                        <div class="chart-wrapper">
+                            <canvas id="categorySpendingChart" aria-label="Spending by category chart"></canvas>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
 
-        <div class="accordion accordion-premium" id="categoryAccordion"></div>
+            <div class="accordion accordion-premium mb-5" id="categoryAccordion"></div>
+        </div>
     </div>
 
-    <footer class="text-center py-4 text-muted mt-auto" style="font-size: 14px; border-top: 1px solid #e2e8f0; background-color: #ffffff;">
+    <footer class="py-4 text-center mt-auto">
         <div class="container">
-            <p class="mb-0">&copy; 2026 Muhamad Afiq Afnan. All Rights Reserved.</p>
+            <span class="text-muted">&copy; <span data-current-year>2026</span> Muhamad Afiq Afnan. All Rights Reserved.</span>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        let categoryChartInstance = null;
+        App.initPage();
+        let categoryChart = null;
 
-        function getUserBillsKey() {
-            const currentUser = sessionStorage.getItem("currentUser") || "User";
-            return `storedBills_${currentUser.toLowerCase()}`;
+        function toggleSection(panel, button) {
+            const open = panel.classList.toggle("show");
+            button.classList.toggle("collapsed", !open);
+            button.setAttribute("aria-expanded", String(open));
         }
 
-        function toggleSection(collapseId, buttonElement) {
-            const target = document.getElementById(collapseId);
-            if (target.classList.contains('show')) {
-                target.classList.remove('show');
-                buttonElement.classList.add('collapsed');
-            } else {
-                target.classList.add('show');
-                buttonElement.classList.remove('collapsed');
-            }
-        }
-
-        function generateDynamicCategories() {
-            const userBillsKey = getUserBillsKey();
-            const bills = JSON.parse(localStorage.getItem(userBillsKey)) || [];
-            const accordionContainer = document.getElementById("categoryAccordion");
-            accordionContainer.innerHTML = ""; 
-
-            const mappedCategories = {};
-            const uniqueBillTracker = {}; 
-            
-            const categorySpending = {};
-
-            bills.forEach(bill => {
-                let rawProvider = (bill.provider || bill.category || "").trim();
-                let detectedCategory = "Uncategorized";
-
-                if (rawProvider.includes("/")) {
-                    const sections = rawProvider.split("/");
-                    if (sections[1] && sections[1].trim() !== "") {
-                        detectedCategory = sections[1].trim();
-                    } else {
-                        detectedCategory = sections[0].trim();
-                    }
-                } else if (rawProvider !== "") {
-                    detectedCategory = rawProvider;
-                }
-
-                let bAmount = parseFloat(bill.amount || bill.billAmount) || 0;
-                categorySpending[detectedCategory] = (categorySpending[detectedCategory] || 0) + bAmount;
-
-                let bName = bill.name || bill.billName || "New Bill";
-
-                if (!mappedCategories[detectedCategory]) {
-                    mappedCategories[detectedCategory] = [];
-                    uniqueBillTracker[detectedCategory] = new Set();
-                }
-
-                if (!uniqueBillTracker[detectedCategory].has(bName)) {
-                    uniqueBillTracker[detectedCategory].add(bName);
-                    mappedCategories[detectedCategory].push({ name: bName });
-                }
-            });
-
-            const categoryNames = Object.keys(mappedCategories);
-
-            if (categoryNames.length === 0) {
-                accordionContainer.innerHTML = `<div class="text-center py-5 text-muted">No records found.</div>`;
-                renderCategoryChart([], []);
+        function render(period) {
+            const bills = App.loadBills().filter(b => App.inPeriod(b, period));
+            document.getElementById("periodLabel").textContent = App.periodLabel(period);
+            document.getElementById("chartRow").classList.toggle("d-none", !period);
+            if (!period) {
+                document.getElementById("categoryAccordion").innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><i class="fa-solid fa-layer-group"></i></div>
+                        <h4 class="fw-bold mb-2">No categories yet</h4>
+                        <p class="text-muted mb-4">Categories appear here automatically once you add bills.</p>
+                        <a href="add-new-bill.html" class="btn btn-add-bill"><i class="fa-solid fa-plus"></i> Add Your First Bill</a>
+                    </div>`;
                 return;
             }
 
-            categoryNames.forEach((catName, index) => {
-                const associatedBills = mappedCategories[catName];
-                const cleanCollapseId = `collapse_${index}`;
-
-                const accordionItem = document.createElement("div");
-                accordionItem.className = "accordion-item";
-
-                let subListHTML = "";
-                associatedBills.forEach(b => {
-                    subListHTML += `
-                        <div class="sub-list-item">
-                            <div class="fw-medium">${b.name}</div>
-                        </div>
-                    `;
-                });
-
-                accordionItem.innerHTML = `
-                    <h2>
-                        <button class="accordion-button collapsed" type="button" onclick="toggleSection('${cleanCollapseId}', this)">
-                            <span><i class="fa-solid fa-folder me-3 text-secondary"></i> ${catName} (${associatedBills.length})</span>
-                            <i class="fa-solid fa-chevron-down chevron-icon"></i>
-                        </button>
-                    </h2>
-                    <div id="${cleanCollapseId}" class="sub-list-container">
-                        <div class="p-0">
-                            ${subListHTML}
-                        </div>
-                    </div>
-                `;
-                accordionContainer.appendChild(accordionItem);
+            // Group bills by category: total spent, number of bills, and each bill name.
+            const groups = {};
+            bills.forEach(b => {
+                const g = groups[b.category] || (groups[b.category] = { total: 0, count: 0, items: {} });
+                g.total += b.amount;
+                g.count += 1;
+                const item = g.items[b.name] || (g.items[b.name] = { total: 0, count: 0, provider: b.provider });
+                item.total += b.amount;
+                item.count += 1;
             });
+            const names = Object.keys(groups).sort((a, b) => groups[b].total - groups[a].total);
 
-            const chartLabels = Object.keys(categorySpending);
-            const chartValues = Object.values(categorySpending);
-
-            renderCategoryChart(chartLabels, chartValues);
-        }
-
-        function renderCategoryChart(labels, values) {
-            const ctx = document.getElementById('categorySpendingChart').getContext('2d');
-            
-            if (categoryChartInstance) {
-                categoryChartInstance.destroy();
+            const container = document.getElementById("categoryAccordion");
+            container.innerHTML = "";
+            if (names.length === 0) {
+                container.innerHTML = `<div class="text-center py-5 text-muted">No bills found for this period.</div>`;
             }
 
-            categoryChartInstance = new Chart(ctx, {
-                type: 'bar',
+            names.forEach((cat, index) => {
+                const g = groups[cat];
+                const panelId = `collapse_${index}`;
+                const subItems = Object.entries(g.items).sort((a, b) => b[1].total - a[1].total).map(([name, it]) => `
+                    <div class="sub-list-item">
+                        <div>
+                            <div class="fw-medium">${App.escapeHtml(name)}</div>
+                            <div class="text-muted small">${App.escapeHtml(it.provider)} &middot; ${it.count} bill${it.count === 1 ? "" : "s"}</div>
+                        </div>
+                        <div class="fw-semibold text-nowrap">${App.formatRM(it.total)}</div>
+                    </div>`).join("");
+
+                const item = document.createElement("div");
+                item.className = "accordion-item";
+                item.innerHTML = `
+                    <h3 class="m-0">
+                        <button class="accordion-button collapsed" type="button" aria-expanded="false" aria-controls="${panelId}">
+                            <span><i class="fa-solid fa-folder me-3 text-secondary"></i>${App.escapeHtml(cat)} (${g.count})</span>
+                            <span class="d-flex align-items-center gap-3"><span class="small text-muted fw-semibold">${App.formatRM(g.total)}</span><i class="fa-solid fa-chevron-down chevron-icon"></i></span>
+                        </button>
+                    </h3>
+                    <div id="${panelId}" class="sub-list-container">${subItems}</div>`;
+                const btn = item.querySelector("button");
+                const panel = item.querySelector(".sub-list-container");
+                btn.addEventListener("click", () => toggleSection(panel, btn));
+                container.appendChild(item);
+            });
+
+            if (categoryChart) categoryChart.destroy();
+            categoryChart = new Chart(document.getElementById("categorySpendingChart"), {
+                type: "bar",
                 data: {
-                    labels: labels,
+                    labels: names,
                     datasets: [{
-                        label: 'Total Spent (RM)',
-                        data: values,
-                        backgroundColor: 'rgba(99, 102, 241, 0.85)',
-                        borderColor: '#6366f1',
-                        borderWidth: 1,
-                        borderRadius: 8,
-                        barThickness: 22
+                        label: "Total Spent (RM)",
+                        data: names.map(n => Math.round(groups[n].total * 100) / 100),
+                        backgroundColor: "rgba(99, 102, 241, 0.85)", borderColor: "#6366f1",
+                        borderWidth: 1, borderRadius: 8, barThickness: 22
                     }]
                 },
                 options: {
-                    indexAxis: 'y', 
-                    responsive: true,
-                    maintainAspectRatio: false,
+                    indexAxis: "y", responsive: true, maintainAspectRatio: false,
                     plugins: {
                         legend: { display: false },
-                        tooltip: {
-                            callbacks: {
-                                label: function(context) {
-                                    return ` Total: RM ${context.raw.toFixed(2)}`;
-                                }
-                            }
-                        }
+                        tooltip: { callbacks: { label: ctx => " Total: " + App.formatRM(ctx.raw) } }
                     },
                     scales: {
-                        x: {
-                            beginAtZero: true,
-                            grid: { color: '#f1f5f9' },
-                            ticks: {
-                                callback: function(value) { return 'RM ' + value; }
-                            }
-                        },
-                        y: {
-                            grid: { display: false }
-                        }
+                        x: { beginAtZero: true, grid: { color: "#f1f5f9" }, ticks: { callback: v => "RM " + v } },
+                        y: { grid: { display: false } }
                     }
                 }
             });
         }
 
-        function logout() { sessionStorage.clear(); window.location.href = "index.html"; }
-        generateDynamicCategories();
+        render(App.setupPeriodFilter(document.getElementById("yearFilter"), document.getElementById("monthFilter"), App.loadBills(), render));
     </script>
 </body>
 </html>
