@@ -23,7 +23,8 @@
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>        body {
+    <style>
+        body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #f0f2f5;
             min-height: 100vh;
@@ -84,7 +85,7 @@
         .input-group .form-control-custom { border-top-right-radius: 0; border-bottom-right-radius: 0; }
         .btn-eye { border: 1px solid #cbd5e1; border-left: none; background: #ffffff; color: #64748b; border-radius: 0 12px 12px 0; padding: 0 16px; min-width: 52px; }
         .btn-eye:hover, .btn-eye:focus { background: #f8fafc; color: #6366f1; border-color: #cbd5e1; }
-</style>
+    </style>
 </head>
 <body>
 
@@ -148,7 +149,8 @@
     </div>
 
     <script src="app.js"></script>
-    <script>        const msgBox = document.getElementById("authMessage");
+    <script>
+        const msgBox = document.getElementById("authMessage");
         const loginForm = document.getElementById("loginForm");
         const registerForm = document.getElementById("registerForm");
 
@@ -241,6 +243,6 @@
             App.flash("Account created. Welcome, " + App.currentUser() + "!", "success");
             window.location.href = "dashboard.html";
         });
-</script>
+    </script>
 </body>
 </html>
