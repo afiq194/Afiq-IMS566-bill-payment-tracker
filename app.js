@@ -1,8 +1,3 @@
-/*
- * Bill Payment Tracker - shared logic (app.js)
- * Used by every page: login session, bill storage, date handling,
- * period filters (year + month), migration of old data, toasts and helpers.
- */
 const App = (function () {
     "use strict";
 
@@ -11,16 +6,12 @@ const App = (function () {
         "August", "September", "October", "November", "December"];
     const DEFAULT_CATEGORIES = ["Utility", "Telecommunication", "Internet", "Financial Loans",
         "Insurance", "Entertainment", "Home Appliances", "Others"];
-    const USERS_KEY = "tracker_users_v2";      // { username: { salt, hash } }
-    const OLD_USERS_KEY = "tracker_users";     // old format: { username: "plain password" }
-    const FILTER_KEY = "bpt_period_filter";    // shared year/month filter for all pages
+    const USERS_KEY = "tracker_users_v2";
+    const OLD_USERS_KEY = "tracker_users";
+    const FILTER_KEY = "bpt_period_filter";
     const MIN_YEAR = 2000;
     const MAX_YEAR = 2100;
 
-    /* ---------------- Safe output ---------------- */
-
-    // Escape text before putting it into HTML, so a bill name like
-    // <img src=x onerror=alert(1)> is shown as text and never runs (prevents XSS).
     function escapeHtml(value) {
         return String(value ?? "")
             .replace(/&/g, "&amp;")
@@ -35,11 +26,8 @@ const App = (function () {
         return "RM " + n.toLocaleString("en-MY", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
-    /* ---------------- Dates (no time zone surprises) ---------------- */
-
     function pad(n) { return String(n).padStart(2, "0"); }
 
-    // Today's date in the user's own time zone, as YYYY-MM-DD.
     function todayISO() {
         const d = new Date();
         return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -47,7 +35,6 @@ const App = (function () {
 
     function daysInMonth(year, month) { return new Date(year, month, 0).getDate(); }
 
-    // Read "YYYY-MM-DD" by hand (new Date("2026-06-20") is UTC and can shift a day).
     function parseISO(iso) {
         const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ""));
         if (!m) return null;
@@ -69,12 +56,9 @@ const App = (function () {
         return idx === -1 ? 0 : idx + 1;
     }
 
-    /* ---------------- Login session ---------------- */
-
     function currentUser() { return sessionStorage.getItem("currentUser") || ""; }
     function isLoggedIn() { return sessionStorage.getItem("isLoggedIn") === "true" && currentUser() !== ""; }
 
-    // Every protected page calls this first.
     function requireLogin() {
         if (!isLoggedIn()) {
             window.location.replace("index.html?auth=required");
@@ -89,8 +73,6 @@ const App = (function () {
         sessionStorage.removeItem(FILTER_KEY);
         window.location.href = "index.html";
     }
-
-    /* ---------------- Passwords (hashed, not plain text) ---------------- */
 
     function randomSalt() {
         const bytes = new Uint8Array(16);
@@ -112,9 +94,6 @@ const App = (function () {
 
     function writeUsers(users) { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
 
-    // Moves accounts saved by the old version (plain-text passwords) into the
-    // hashed format, then removes the old plain-text list. Also makes sure the
-    // demo account (user / 123) exists.
     async function migrateUsers() {
         const users = readUsers();
         let old = null;
@@ -160,17 +139,12 @@ const App = (function () {
         sessionStorage.setItem("currentUser", display);
     }
 
-    /* ---------------- Bill storage ---------------- */
-
     function billsKey() { return `storedBills_${currentUser().toLowerCase()}`; }
 
     function newId() {
         return "b_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
     }
 
-    // Turns any date the old version saved into YYYY-MM-DD.
-    // Old formats: "Jan 01, 2026", "June 01, 2026", "2026-06-20", "20/06/2026", "June 2026",
-    // or no date at all (then the old "period" field is used: current = June 2026, previous = April 2026).
     function legacyDateToISO(rawDate, period) {
         const s = String(rawDate || "").trim();
         if (isValidISO(s)) return s;
@@ -193,7 +167,6 @@ const App = (function () {
         return `2026-${pad(month)}-01`;
     }
 
-    // Upgrades one bill from the old shape to the new one. Safe to run many times.
     function migrateBill(b) {
         if (b && b.v === 2) return b;
         const rawProvider = String(b.provider || b.category || "").trim();
@@ -206,7 +179,7 @@ const App = (function () {
         } else if (rawProvider) {
             category = rawProvider;
         }
-        // Overdue is now worked out from the due date, so an unpaid bill is stored as "Pending".
+
         const status = String(b.status || b.billStatus || "Paid").toLowerCase() === "paid" ? "Paid" : "Pending";
         return {
             v: 2,
@@ -222,8 +195,6 @@ const App = (function () {
         };
     }
 
-    // Demo data for the "user" account: the last 12 months up to this month, plus next
-    // month's upcoming bills (not paid yet), so the demo never looks out of date.
     function buildDemoBills() {
         const today = parseISO(todayISO());
         const templates = [
@@ -239,15 +210,14 @@ const App = (function () {
         ];
         const bills = [];
         const todayStr = todayISO();
-        for (let i = 0; i <= 12; i++) {   // i = 11 is this month, i = 12 is next month
+        for (let i = 0; i <= 12; i++) {
             let y = today.year, m = today.month - (11 - i);
             while (m < 1) { m += 12; y -= 1; }
             while (m > 12) { m -= 12; y += 1; }
             templates.forEach(t => {
                 if (t.fromIndex !== undefined && i < t.fromIndex) return;
                 const due = `${y}-${pad(m)}-${pad(Math.min(t.day, daysInMonth(y, m)))}`;
-                // Past bills are paid, except two bills of this month that are left unpaid:
-                // they show as Overdue once their due date (1st and 5th) has passed.
+
                 let status = due < todayStr && i < 12 ? "Paid" : "Pending";
                 if (i === 11 && (t.name === "Hotlink Postpaid" || t.name === "Coway Water Filter")) status = "Pending";
                 bills.push({
@@ -277,7 +247,6 @@ const App = (function () {
 
     function isDemoUser() { return currentUser().toLowerCase() === "user"; }
 
-    // Puts the demo account's bills back to the original sample data.
     function resetDemoData() {
         if (!isDemoUser()) return false;
         sessionStorage.removeItem(FILTER_KEY);
@@ -319,13 +288,11 @@ const App = (function () {
         saveBills(bills);
     }
 
-    // Paid stays Paid. An unpaid bill becomes Overdue once its due date has passed.
     function effectiveStatus(bill) {
         if (bill.status === "Paid") return "Paid";
         return bill.dueDate < todayISO() ? "Overdue" : "Pending";
     }
 
-    // Checks the form data. Returns a list of problems (empty = valid).
     function validateBill(data) {
         const errors = [];
         if (!data.name || !data.name.trim()) errors.push("Bill name is required.");
@@ -345,8 +312,6 @@ const App = (function () {
         return Array.from(set).sort((a, b) => a.localeCompare(b));
     }
 
-    /* ---------------- Period filter (shared by all pages) ---------------- */
-
     function savedPeriod() {
         let saved = null;
         try { saved = JSON.parse(sessionStorage.getItem(FILTER_KEY)); } catch (e) { saved = null; }
@@ -360,16 +325,12 @@ const App = (function () {
         sessionStorage.setItem(FILTER_KEY, JSON.stringify({ year: +year, month: +month }));
     }
 
-    // Only years that actually have bills (newest first). Empty if the user has no bills yet.
     function availableYears(bills) {
         const years = new Set();
         bills.forEach(b => { const p = parseISO(b.dueDate); if (p) years.add(p.year); });
         return Array.from(years).sort((a, b) => b - a);
     }
 
-    // Picks the period to show. Keeps the user's last choice if that year still has bills,
-    // otherwise uses this year (if it has bills) or the closest year that has bills.
-    // Returns null when there are no bills at all.
     function resolvePeriod(bills) {
         const years = availableYears(bills);
         if (years.length === 0) return null;
@@ -392,17 +353,14 @@ const App = (function () {
         return period.month === 0 || p.month === period.month;
     }
 
-    // Short label for the period chip, e.g. "Jan - Dec 2026" or "June 2026".
     function periodLabel(period) {
         if (!period) return "No bills yet";
         return period.month === 0 ? `Jan \u2013 Dec ${period.year}` : `${MONTHS_FULL[period.month - 1]} ${period.year}`;
     }
 
-    // Fills the Year and Month dropdowns and calls onChange when they change.
-    // Returns the period to show, or null when the user has no bills yet.
     function setupPeriodFilter(yearSelect, monthSelect, bills, onChange) {
         const period = resolvePeriod(bills);
-        // No bills yet: hide the Year and Month filters until the first bill is added.
+
         yearSelect.parentElement.classList.toggle("d-none", !period);
         if (!period) return null;
         yearSelect.innerHTML = availableYears(bills).map(y => `<option value="${y}">${y}</option>`).join("");
@@ -420,7 +378,6 @@ const App = (function () {
         return period;
     }
 
-    // Monthly totals for one year: { Paid: [12], Pending: [12], Overdue: [12], total: [12] }
     function monthlyTotals(bills, year) {
         const out = { Paid: Array(12).fill(0), Pending: Array(12).fill(0), Overdue: Array(12).fill(0), total: Array(12).fill(0) };
         bills.forEach(b => {
@@ -433,9 +390,6 @@ const App = (function () {
         return out;
     }
 
-    /* ---------------- CSV export ---------------- */
-
-    // A cell starting with = + - @ could run as a formula in Excel, so it gets a ' in front.
     function csvCell(value) {
         let s = String(value ?? "");
         if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
@@ -456,8 +410,6 @@ const App = (function () {
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-
-    /* ---------------- Toast messages (instead of alert pop-ups) ---------------- */
 
     function toast(message, options = {}) {
         let box = document.getElementById("bpt-toast-box");
@@ -491,7 +443,6 @@ const App = (function () {
         return close;
     }
 
-    // Shows a message saved before moving to another page (e.g. "Bill added").
     function flash(message, type) { sessionStorage.setItem("bpt_flash", JSON.stringify({ message, type })); }
     function showFlash() {
         let f = null;
@@ -499,8 +450,6 @@ const App = (function () {
         sessionStorage.removeItem("bpt_flash");
         if (f && f.message) toast(f.message, { type: f.type || "success" });
     }
-
-    /* ---------------- Page setup ---------------- */
 
     function initPage() {
         document.querySelectorAll("[data-current-year]").forEach(el => { el.textContent = new Date().getFullYear(); });

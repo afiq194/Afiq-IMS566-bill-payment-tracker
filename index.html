@@ -23,8 +23,7 @@
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        body {
+    <style>        body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #f0f2f5;
             min-height: 100vh;
@@ -85,7 +84,7 @@
         .input-group .form-control-custom { border-top-right-radius: 0; border-bottom-right-radius: 0; }
         .btn-eye { border: 1px solid #cbd5e1; border-left: none; background: #ffffff; color: #64748b; border-radius: 0 12px 12px 0; padding: 0 16px; min-width: 52px; }
         .btn-eye:hover, .btn-eye:focus { background: #f8fafc; color: #6366f1; border-color: #cbd5e1; }
-    </style>
+</style>
 </head>
 <body>
 
@@ -99,7 +98,6 @@
 
         <div id="authMessage" class="alert d-none small py-2 px-3 rounded-3" role="alert"></div>
 
-        <!-- Login form -->
         <form id="loginForm" novalidate>
             <div class="mb-3 text-start">
                 <label class="form-label form-label-custom" for="username">Username</label>
@@ -123,7 +121,6 @@
             </div>
         </form>
 
-        <!-- Register form (shown when "Register here" is clicked) -->
         <form id="registerForm" class="d-none" novalidate>
             <div class="mb-3 text-start">
                 <label class="form-label form-label-custom" for="regUsername">Username</label>
@@ -151,8 +148,7 @@
     </div>
 
     <script src="app.js"></script>
-    <script>
-        const msgBox = document.getElementById("authMessage");
+    <script>        const msgBox = document.getElementById("authMessage");
         const loginForm = document.getElementById("loginForm");
         const registerForm = document.getElementById("registerForm");
 
@@ -162,7 +158,6 @@
         }
         function clearMessage() { msgBox.className = "alert d-none small py-2 px-3 rounded-3"; }
 
-        // Switch between the Log In and Register forms inside the same card.
         function showMode(mode) {
             const isRegister = mode === "register";
             loginForm.classList.toggle("d-none", isRegister);
@@ -178,14 +173,12 @@
         document.getElementById("showRegister").addEventListener("click", e => { e.preventDefault(); showMode("register"); });
         document.getElementById("showLogin").addEventListener("click", e => { e.preventDefault(); showMode("login"); });
 
-        // Already logged in? Go straight to the dashboard.
         if (App.isLoggedIn()) window.location.replace("dashboard.html");
 
         const params = new URLSearchParams(location.search);
         if (params.get("mode") === "register") showMode("register");
         if (params.get("auth") === "required") showMessage("Please log in first to continue.", "warning");
 
-        // Upgrade old plain-text accounts and create the demo account if needed.
         App.migrateUsers();
 
         loginForm.addEventListener("submit", async function (e) {
@@ -205,7 +198,6 @@
             }
         });
 
-        // Show / hide the password while typing it.
         document.getElementById("togglePassword").addEventListener("click", function () {
             const input = document.getElementById("regPassword");
             const show = input.type === "password";
@@ -214,7 +206,6 @@
             this.setAttribute("aria-label", show ? "Hide password" : "Show password");
         });
 
-        // Simple password strength hint.
         document.getElementById("regPassword").addEventListener("input", function () {
             const p = this.value;
             const text = document.getElementById("strengthText");
@@ -250,6 +241,6 @@
             App.flash("Account created. Welcome, " + App.currentUser() + "!", "success");
             window.location.href = "dashboard.html";
         });
-    </script>
+</script>
 </body>
 </html>
